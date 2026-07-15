@@ -1,12 +1,12 @@
 package org.example.modelo;
 
-public class Alumno {
+public class Alumno extends PersonaUT implements Ensenable, Evaluable {
 
     private int numExpediente;
-    private String nombre;
-    private int edad;
     private String carrera;
     private int cuatrimestre;
+    private String grupo;
+    private double promedio;
 
     private static final String[] CARRERAS_VALIDAS = {
             "TI",
@@ -19,13 +19,15 @@ public class Alumno {
     public Alumno() {
     }
 
-    public Alumno(int numExpediente, String nombre, int edad, String carrera, int cuatrimestre) {
+    public Alumno(int numExpediente, String nombre, String curp, int edad,
+                  String carrera, int cuatrimestre, String grupo, double promedio) {
 
+        super(nombre, curp, edad);
         setNumExpediente(numExpediente);
-        setNombre(nombre);
-        setEdad(edad);
         setCarrera(carrera);
         setCuatrimestre(cuatrimestre);
+        setGrupo(grupo);
+        setPromedio(promedio);
 
     }
 
@@ -34,48 +36,11 @@ public class Alumno {
     }
 
     public void setNumExpediente(int numExpediente) {
-
         if (numExpediente > 0) {
             this.numExpediente = numExpediente;
-
         } else {
             System.out.println("Numero de expediente no valido.");
         }
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-
-        if (nombre != null && !nombre.isBlank()) {
-            nombre = nombre.trim().toLowerCase();
-            String[] palabras = nombre.split(" ");
-            String nombreFormato = "";
-            for (String palabra : palabras) {
-                if (!palabra.isEmpty()) {
-                    nombreFormato += Character.toUpperCase(palabra.charAt(0))
-                            + palabra.substring(1) + " ";
-                }
-            }
-
-            this.nombre = nombreFormato.trim();
-        } else {
-            System.out.println("Nombre no valido.");
-        }
-    }
-    public int getEdad() {
-        return edad;
-    }
-
-    public void setEdad(int edad) {
-        if (edad >= 16 && edad <= 100) {
-            this.edad = edad;
-        } else {
-            System.out.println("La edad debe estar entre 16 y 100 años.");
-        }
-
     }
 
     public String getCarrera() {
@@ -86,7 +51,6 @@ public class Alumno {
         if (validarCarrera(carrera)) {
             this.carrera = carrera.toUpperCase();
         } else {
-
             System.out.println("Carrera no valida.");
         }
     }
@@ -103,6 +67,30 @@ public class Alumno {
         }
     }
 
+    public String getGrupo() {
+        return grupo;
+    }
+
+    public void setGrupo(String grupo) {
+        if (grupo != null && !grupo.isBlank()) {
+            this.grupo = grupo.trim().toUpperCase();
+        } else {
+            System.out.println("Grupo no valido.");
+        }
+    }
+
+    public double getPromedio() {
+        return promedio;
+    }
+
+    public void setPromedio(double promedio) {
+        if (promedio >= 0 && promedio <= 10) {
+            this.promedio = promedio;
+        } else {
+            System.out.println("Promedio no valido. Debe estar entre 0 y 10.");
+        }
+    }
+
     public boolean validarCarrera(String carrera) {
         for (String validar : CARRERAS_VALIDAS) {
             if (validar.equalsIgnoreCase(carrera)) {
@@ -111,13 +99,41 @@ public class Alumno {
         }
         return false;
     }
+
+    // Sobrescribe la validacion generica de PersonaUT con el
+    // rango de edad propio de un alumno.
+    @Override
+    public void setEdad(int edad) {
+        if (edad >= 16 && edad <= 100) {
+            super.setEdad(edad);
+        } else {
+            System.out.println("La edad debe estar entre 16 y 100 años.");
+        }
+    }
+
+    @Override
+    public String mostrarTipoPersona() {
+        return "ALUMNO";
+    }
+
+    @Override
+    public String aprender() {
+        return getNombre() + " esta aprendiendo en la carrera de " + carrera + ".";
+    }
+
+    @Override
+    public String recibirEvaluacion() {
+        return getNombre() + " tiene actualmente un promedio de " + promedio + ".";
+    }
+
     @Override
     public String toString() {
-        return "Numero de expediente: " + numExpediente +
-                "\nNombre: " + nombre +
-                "\nEdad: " + edad +
+        return super.toString() +
+                "\nNumero de expediente: " + numExpediente +
                 "\nCarrera: " + carrera +
                 "\nCuatrimestre: " + cuatrimestre +
+                "\nGrupo: " + grupo +
+                "\nPromedio: " + promedio +
                 "\n------------------------------------------";
     }
 }

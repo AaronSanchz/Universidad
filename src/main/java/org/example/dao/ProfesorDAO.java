@@ -15,19 +15,22 @@ public class ProfesorDAO {
     // INSERTAR
     //=========================
 
-    public boolean nuevoProfesor(Profesor profesor){
+    public boolean agregarProfesor(Profesor profesor) {
 
         boolean registrado = false;
 
-        String sql = "INSERT INTO profesores VALUES (?,?,?,?)";
+        String sql = "INSERT INTO profesores VALUES (?,?,?,?,?,?,?)";
 
-        try(Connection conexion = Conexion.conectar();
-            PreparedStatement stm = conexion.prepareStatement(sql)){
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement stm = conexion.prepareStatement(sql)) {
 
             stm.setInt(1, profesor.getNumEmpleado());
             stm.setString(2, profesor.getNombre());
-            stm.setInt(3, profesor.getEdad());
-            stm.setString(4, profesor.getEspecialidad());
+            stm.setString(3, profesor.getCurp());
+            stm.setInt(4, profesor.getEdad());
+            stm.setString(5, profesor.getEspecialidad());
+            stm.setString(6, profesor.getPuesto());
+            stm.setDouble(7, profesor.getSueldo());
 
             stm.executeUpdate();
 
@@ -35,7 +38,7 @@ public class ProfesorDAO {
 
             System.out.println("Profesor agregado correctamente.");
 
-        }catch(SQLException err){
+        } catch (SQLException err) {
 
             System.out.println("Error al agregar profesor: " + err.getMessage());
 
@@ -49,30 +52,21 @@ public class ProfesorDAO {
     // MOSTRAR
     //=========================
 
-    public ArrayList<Profesor> extraerProfesores(){
+    public static ArrayList<Profesor> extraerProfesores() {
 
         ArrayList<Profesor> profesores = new ArrayList<>();
 
         String sql = "SELECT * FROM profesores";
 
-        try(Connection conexion = Conexion.conectar();
-            PreparedStatement stm = conexion.prepareStatement(sql);
-            ResultSet rs = stm.executeQuery()){
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement stm = conexion.prepareStatement(sql);
+             ResultSet rs = stm.executeQuery()) {
 
-            while(rs.next()){
-
-                Profesor profesor = new Profesor();
-
-                profesor.setNumEmpleado(rs.getInt("numEmpleado"));
-                profesor.setNombre(rs.getString("nombre"));
-                profesor.setEdad(rs.getInt("edad"));
-                profesor.setEspecialidad(rs.getString("especialidad"));
-
-                profesores.add(profesor);
-
+            while (rs.next()) {
+                profesores.add(mapearProfesor(rs));
             }
 
-        }catch(SQLException err){
+        } catch (SQLException err) {
 
             System.out.println("Error al obtener profesores: " + err.getMessage());
 
@@ -86,19 +80,23 @@ public class ProfesorDAO {
     // MODIFICAR
     //=========================
 
-    public boolean actualizarProfesor(Profesor profesor){
+    public boolean actualizar(Profesor profesor) {
 
         boolean actualizado = false;
 
-        String sql = "UPDATE profesores SET nombre=?, edad=?, especialidad=? WHERE numEmpleado=?";
+        String sql = "UPDATE profesores SET nombre=?, curp=?, edad=?, especialidad=?, " +
+                "puesto=?, sueldo=? WHERE numEmpleado=?";
 
-        try(Connection conexion = Conexion.conectar();
-            PreparedStatement stm = conexion.prepareStatement(sql)){
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement stm = conexion.prepareStatement(sql)) {
 
             stm.setString(1, profesor.getNombre());
-            stm.setInt(2, profesor.getEdad());
-            stm.setString(3, profesor.getEspecialidad());
-            stm.setInt(4, profesor.getNumEmpleado());
+            stm.setString(2, profesor.getCurp());
+            stm.setInt(3, profesor.getEdad());
+            stm.setString(4, profesor.getEspecialidad());
+            stm.setString(5, profesor.getPuesto());
+            stm.setDouble(6, profesor.getSueldo());
+            stm.setInt(7, profesor.getNumEmpleado());
 
             stm.executeUpdate();
 
@@ -106,7 +104,7 @@ public class ProfesorDAO {
 
             System.out.println("Profesor actualizado correctamente.");
 
-        }catch(SQLException err){
+        } catch (SQLException err) {
 
             System.out.println("Error al actualizar profesor: " + err.getMessage());
 
@@ -120,14 +118,14 @@ public class ProfesorDAO {
     // ELIMINAR
     //=========================
 
-    public boolean eliminarProfesor(int numEmpleado){
+    public boolean darBaja(int numEmpleado) {
 
         boolean eliminado = false;
 
         String sql = "DELETE FROM profesores WHERE numEmpleado=?";
 
-        try(Connection conexion = Conexion.conectar();
-            PreparedStatement stm = conexion.prepareStatement(sql)){
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement stm = conexion.prepareStatement(sql)) {
 
             stm.setInt(1, numEmpleado);
 
@@ -135,11 +133,11 @@ public class ProfesorDAO {
 
             eliminado = true;
 
-            System.out.println("Profesor eliminado correctamente.");
+            System.out.println("Profesor dado de baja correctamente.");
 
-        }catch(SQLException err){
+        } catch (SQLException err) {
 
-            System.out.println("Error al eliminar profesor: " + err.getMessage());
+            System.out.println("Error al dar de baja al profesor: " + err.getMessage());
 
         }
 
@@ -151,31 +149,24 @@ public class ProfesorDAO {
     // BUSCAR
     //=========================
 
-    public Profesor buscarProfesor(int numEmpleado){
+    public static Profesor buscar(int numEmpleado) {
 
         Profesor profesor = null;
 
         String sql = "SELECT * FROM profesores WHERE numEmpleado=?";
 
-        try(Connection conexion = Conexion.conectar();
-            PreparedStatement stm = conexion.prepareStatement(sql)){
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement stm = conexion.prepareStatement(sql)) {
 
             stm.setInt(1, numEmpleado);
 
-            ResultSet rs = stm.executeQuery();
-
-            if(rs.next()){
-
-                profesor = new Profesor();
-
-                profesor.setNumEmpleado(rs.getInt("numEmpleado"));
-                profesor.setNombre(rs.getString("nombre"));
-                profesor.setEdad(rs.getInt("edad"));
-                profesor.setEspecialidad(rs.getString("especialidad"));
-
+            try (ResultSet rs = stm.executeQuery()) {
+                if (rs.next()) {
+                    profesor = mapearProfesor(rs);
+                }
             }
 
-        }catch(SQLException err){
+        } catch (SQLException err) {
 
             System.out.println("Error al buscar profesor: " + err.getMessage());
 
@@ -183,6 +174,25 @@ public class ProfesorDAO {
 
         return profesor;
 
+    }
+
+    //=========================
+    // AUXILIAR
+    //=========================
+
+    private static Profesor mapearProfesor(ResultSet rs) throws SQLException {
+
+        Profesor profesor = new Profesor();
+
+        profesor.setNumEmpleado(rs.getInt("numEmpleado"));
+        profesor.setNombre(rs.getString("nombre"));
+        profesor.setCurp(rs.getString("curp"));
+        profesor.setEdad(rs.getInt("edad"));
+        profesor.setEspecialidad(rs.getString("especialidad"));
+        profesor.setPuesto(rs.getString("puesto"));
+        profesor.setSueldo(rs.getDouble("sueldo"));
+
+        return profesor;
     }
 
 }
